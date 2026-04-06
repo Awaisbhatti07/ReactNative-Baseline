@@ -79,7 +79,7 @@ export const Checkbox = React.memo<CheckboxProps>(function Checkbox({
   checkedBorderColor,
   borderWidth = 2,
   borderRadius = 4,
-  checkmarkColor = '#FFFFFF',
+  checkmarkColor,
   checkmarkFontSize,
   gap,
   labelColor,
@@ -98,6 +98,7 @@ export const Checkbox = React.memo<CheckboxProps>(function Checkbox({
     ? (checkedBorderColor ?? resolvedCheckedColor)
     : (borderColor ?? colors.border);
   const resolvedBgColor = checked ? resolvedCheckedColor : uncheckedColor;
+  const resolvedCheckmarkColor = checkmarkColor ?? colors.textOnPrimary;
   const resolvedCheckmarkSize = checkmarkFontSize ?? Math.round(size * 0.6);
   const resolvedGap = gap ?? spacing.sm;
   const resolvedLabelColor = labelColor ?? colors.textPrimary;
@@ -125,7 +126,7 @@ export const Checkbox = React.memo<CheckboxProps>(function Checkbox({
             <Text
               style={{
                 fontSize: resolvedCheckmarkSize,
-                color: checkmarkColor,
+                color: resolvedCheckmarkColor,
                 fontWeight: '700',
                 lineHeight: resolvedCheckmarkSize + 2,
               }}

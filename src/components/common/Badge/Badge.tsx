@@ -79,7 +79,7 @@ export const Badge = React.memo<BadgeProps>(function Badge({
   if (!dot && hideZero && count <= 0) return null;
 
   const resolvedBg = backgroundColor ?? colors.error;
-  const resolvedTextColor = textColor ?? '#FFFFFF';
+  const resolvedTextColor = textColor ?? colors.textOnPrimary;
   const resolvedBorderColor = borderColor ?? colors.bgCard;
 
   if (dot) {

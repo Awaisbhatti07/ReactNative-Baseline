@@ -1,27 +1,23 @@
-/**
- * src/data/index.ts
- * Barrel export for the data layer.
- *
- * Provides singleton repository instances so the entire app shares one
- * instance per repository — consistent with how StoreManager works.
- */
+import type { IAuthRepository } from '@/domain/repositories/auth.repository';
+import type { IProductRepository } from '@/domain/repositories/product.repository';
+import type { ICartRepository } from '@/domain/repositories/cart.repository';
+import type { IRecipeRepository } from '@/domain/repositories/recipe.repository';
+import type { IPostRepository } from '@/domain/repositories/post.repository';
+import type { ITodoRepository } from '@/domain/repositories/todo.repository';
+import type { IQuoteRepository } from '@/domain/repositories/quote.repository';
 
-import { AuthRepositoryImpl }     from './repositories/AuthRepositoryImpl';
-import { ContractRepositoryImpl } from './repositories/ContractRepositoryImpl';
-import type { IAuthRepository }     from '@/domain/repositories/auth.repository';
-import type { IContractRepository } from '@/domain/repositories/contract.repository';
+import { AuthRepositoryImpl } from './repositories/AuthRepositoryImpl';
+import { ProductRepositoryImpl } from './repositories/ProductRepositoryImpl';
+import { CartRepositoryImpl } from './repositories/CartRepositoryImpl';
+import { RecipeRepositoryImpl } from './repositories/RecipeRepositoryImpl';
+import { PostRepositoryImpl } from './repositories/PostRepositoryImpl';
+import { TodoRepositoryImpl } from './repositories/TodoRepositoryImpl';
+import { QuoteRepositoryImpl } from './repositories/QuoteRepositoryImpl';
 
-// ─── Singleton instances ──────────────────────────────────────────────────────
-// One instance per repository — created once, reused everywhere.
-// If you need to swap implementations (e.g. for testing), replace the export.
-
-export const authRepository: IAuthRepository         = new AuthRepositoryImpl();
-export const contractRepository: IContractRepository = new ContractRepositoryImpl();
-
-// ─── DTOs ─────────────────────────────────────────────────────────────────────
-export type { LoginRequest, ContractDTO, LoginDataDTO }                from './dtos/auth.dto';
-export type { ContractDetailRequest, AssetDetailDTO, ContractDetailDataDTO } from './dtos/contract.dto';
-
-// ─── Mappers ──────────────────────────────────────────────────────────────────
-export { mapLoginDataToUser }    from './mappers/auth.mapper';
-export { mapContractDetailDTO }  from './mappers/contract.mapper';
+export const authRepository: IAuthRepository = new AuthRepositoryImpl();
+export const productRepository: IProductRepository = new ProductRepositoryImpl();
+export const cartRepository: ICartRepository = new CartRepositoryImpl();
+export const recipeRepository: IRecipeRepository = new RecipeRepositoryImpl();
+export const postRepository: IPostRepository = new PostRepositoryImpl();
+export const todoRepository: ITodoRepository = new TodoRepositoryImpl();
+export const quoteRepository: IQuoteRepository = new QuoteRepositoryImpl();

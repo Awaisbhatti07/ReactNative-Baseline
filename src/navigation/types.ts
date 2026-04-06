@@ -1,202 +1,129 @@
 /**
- * types.ts
- * Single source of truth for every route and its params in the app.
- *
- * Navigator tree:
- *   RootNavigator (NativeStack)
- *   ├── Splash
- *   ├── Auth (NativeStack)
- *   │   ├── Login, Register, ForgotPassword, OTP, ResetPassword
- *   └── App (NativeStack)
- *       ├── MainTabs (BottomTabs)
- *       │   ├── HomeTab    → Home, ContractDetail   ← tab bar VISIBLE
- *       │   ├── ProfileTab → Profile
- *       │   └── SettingsTab → Settings
- *       ├── Notifications
- *       ├── SearchResults
- *       ├── Modal
- *       ├── ContractDetailFullScreen   ← full-screen push, tab bar HIDDEN
- *       └── ContractDetailModal        ← slides up as modal, tab bar HIDDEN
- *
- * ContractDetail exists in TWO places intentionally:
- *   • Inside HomeTabStack  → tab bar stays, back goes to Home within the tab
- *   • ContractDetailFullScreen in AppStack → tab bar gone, full screen push
- *   • ContractDetailModal  in AppStack → tab bar gone, slides up as modal
- *   Same screen component (ContractDetailScreen) is reused for all three.
+ * navigation/types.ts
+ * Centralised ParamList definitions, typed screen props, and navigation hooks
+ * for every navigator level in the app.
  */
 
 import type { NavigatorScreenParams } from '@react-navigation/native';
-import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { BottomTabNavigationProp, BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { CompositeNavigationProp, CompositeScreenProps } from '@react-navigation/native';
+import type {
+  NativeStackScreenProps,
+  NativeStackNavigationProp,
+} from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
-// ─── Param lists ──────────────────────────────────────────────────────────────
+// ─── Root Stack ──────────────────────────────────────────────────────────────
 
 export type RootStackParamList = {
   Splash: undefined;
-  Auth:   NavigatorScreenParams<AuthStackParamList>;
-  App:    NavigatorScreenParams<AppStackParamList>;
+  Auth: NavigatorScreenParams<AuthStackParamList>;
+  App: NavigatorScreenParams<AppStackParamList>;
 };
+
+// ─── Auth Stack ──────────────────────────────────────────────────────────────
 
 export type AuthStackParamList = {
-  Login:          undefined;
-  Register:       undefined;
-  ForgotPassword: undefined;
-  OTP: {
-    destination: string;
-    purpose: 'register' | 'forgotPassword';
-  };
-  ResetPassword: {
-    destination: string;
-  };
+  Login: undefined;
 };
+
+// ─── App Stack (post-auth) ───────────────────────────────────────────────────
 
 export type AppStackParamList = {
-  MainTabs:      NavigatorScreenParams<TabParamList>;
-  Notifications: undefined;
-  SearchResults: { query: string };
-  Modal:         { title: string; content: string };
-  // ContractDetail registered here as TWO separate routes so HomeScreen can
-  // choose the presentation style at call-time:
-  ContractDetailFullScreen: { contractId: string; businessPartnerId: string };
-  ContractDetailModal:      { contractId: string; businessPartnerId: string };
+  MainTabs: NavigatorScreenParams<MainTabParamList>;
+  Settings: undefined;
+  Quotes: undefined;
 };
 
-export type TabParamList = {
-  HomeTab:     NavigatorScreenParams<HomeStackParamList>;
-  ProfileTab:  NavigatorScreenParams<ProfileStackParamList>;
-  SettingsTab: NavigatorScreenParams<SettingsStackParamList>;
+// ─── Main Tab Navigator ─────────────────────────────────────────────────────
+
+export type MainTabParamList = {
+  HomeTab: NavigatorScreenParams<HomeStackParamList>;
+  RecipesTab: NavigatorScreenParams<RecipesStackParamList>;
+  PostsTab: NavigatorScreenParams<PostsStackParamList>;
+  TodosTab: NavigatorScreenParams<TodosStackParamList>;
+  ProfileTab: NavigatorScreenParams<ProfileStackParamList>;
 };
+
+// ─── Per-Tab Stacks ──────────────────────────────────────────────────────────
 
 export type HomeStackParamList = {
-  Home:           undefined;
-  ContractDetail: { contractId: string; businessPartnerId: string };
+  Home: undefined;
+  ProductDetail: { productId: number };
+};
+
+export type RecipesStackParamList = {
+  RecipeList: undefined;
+  RecipeDetail: { recipeId: number };
+};
+
+export type PostsStackParamList = {
+  PostList: undefined;
+  PostDetail: { postId: number };
+};
+
+export type TodosStackParamList = {
+  TodoList: undefined;
 };
 
 export type ProfileStackParamList = {
   Profile: undefined;
 };
 
-export type SettingsStackParamList = {
-  Settings: undefined;
-};
+// ─── Screen Props ────────────────────────────────────────────────────────────
 
-// ─── Screen props ─────────────────────────────────────────────────────────────
-
-export type RootScreenProps<T extends keyof RootStackParamList> =
+export type RootStackScreenProps<T extends keyof RootStackParamList> =
   NativeStackScreenProps<RootStackParamList, T>;
 
-export type AuthScreenProps<T extends keyof AuthStackParamList> =
-  CompositeScreenProps<
-    NativeStackScreenProps<AuthStackParamList, T>,
-    NativeStackScreenProps<RootStackParamList>
-  >;
+export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
+  NativeStackScreenProps<AuthStackParamList, T>;
 
-export type AppScreenProps<T extends keyof AppStackParamList> =
-  CompositeScreenProps<
-    NativeStackScreenProps<AppStackParamList, T>,
-    NativeStackScreenProps<RootStackParamList>
-  >;
-
-export type TabScreenProps<T extends keyof TabParamList> =
-  CompositeScreenProps<
-    BottomTabScreenProps<TabParamList, T>,
-    NativeStackScreenProps<RootStackParamList>
-  >;
+export type AppStackScreenProps<T extends keyof AppStackParamList> =
+  NativeStackScreenProps<AppStackParamList, T>;
 
 export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
-  CompositeScreenProps<
-    NativeStackScreenProps<HomeStackParamList, T>,
-    CompositeScreenProps<
-      BottomTabScreenProps<TabParamList>,
-      NativeStackScreenProps<RootStackParamList>
-    >
-  >;
+  NativeStackScreenProps<HomeStackParamList, T>;
+
+export type RecipesStackScreenProps<T extends keyof RecipesStackParamList> =
+  NativeStackScreenProps<RecipesStackParamList, T>;
+
+export type PostsStackScreenProps<T extends keyof PostsStackParamList> =
+  NativeStackScreenProps<PostsStackParamList, T>;
+
+export type TodosStackScreenProps<T extends keyof TodosStackParamList> =
+  NativeStackScreenProps<TodosStackParamList, T>;
 
 export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> =
-  CompositeScreenProps<
-    NativeStackScreenProps<ProfileStackParamList, T>,
-    CompositeScreenProps<
-      BottomTabScreenProps<TabParamList>,
-      NativeStackScreenProps<RootStackParamList>
-    >
-  >;
+  NativeStackScreenProps<ProfileStackParamList, T>;
 
-export type SettingsStackScreenProps<T extends keyof SettingsStackParamList> =
-  CompositeScreenProps<
-    NativeStackScreenProps<SettingsStackParamList, T>,
-    CompositeScreenProps<
-      BottomTabScreenProps<TabParamList>,
-      NativeStackScreenProps<RootStackParamList>
-    >
-  >;
+/** Settings lives inside AppStack — alias for convenience. */
+export type SettingsStackScreenProps<T extends keyof Pick<AppStackParamList, 'Settings'>> =
+  NativeStackScreenProps<AppStackParamList, T>;
 
-// ─── Typed navigation hooks ───────────────────────────────────────────────────
+// ─── Typed Navigation Hooks ─────────────────────────────────────────────────
 
-export function useRootNavigation() {
-  return useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+export function useAppNavigation() {
+  return useNavigation<NativeStackNavigationProp<AppStackParamList>>();
 }
 
 export function useAuthNavigation() {
-  return useNavigation<
-    CompositeNavigationProp<
-      NativeStackNavigationProp<AuthStackParamList>,
-      NativeStackNavigationProp<RootStackParamList>
-    >
-  >();
-}
-
-export function useAppNavigation() {
-  return useNavigation<
-    CompositeNavigationProp<
-      NativeStackNavigationProp<AppStackParamList>,
-      NativeStackNavigationProp<RootStackParamList>
-    >
-  >();
-}
-
-export function useTabNavigation() {
-  return useNavigation<
-    CompositeNavigationProp<
-      BottomTabNavigationProp<TabParamList>,
-      NativeStackNavigationProp<RootStackParamList>
-    >
-  >();
+  return useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
 }
 
 export function useHomeNavigation() {
-  return useNavigation<
-    CompositeNavigationProp<
-      NativeStackNavigationProp<HomeStackParamList>,
-      CompositeNavigationProp<
-        BottomTabNavigationProp<TabParamList>,
-        NativeStackNavigationProp<RootStackParamList>
-      >
-    >
-  >();
+  return useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
+}
+
+export function useRecipesNavigation() {
+  return useNavigation<NativeStackNavigationProp<RecipesStackParamList>>();
+}
+
+export function usePostsNavigation() {
+  return useNavigation<NativeStackNavigationProp<PostsStackParamList>>();
+}
+
+export function useTodosNavigation() {
+  return useNavigation<NativeStackNavigationProp<TodosStackParamList>>();
 }
 
 export function useProfileNavigation() {
-  return useNavigation<
-    CompositeNavigationProp<
-      NativeStackNavigationProp<ProfileStackParamList>,
-      CompositeNavigationProp<
-        BottomTabNavigationProp<TabParamList>,
-        NativeStackNavigationProp<RootStackParamList>
-      >
-    >
-  >();
-}
-
-export function useSettingsNavigation() {
-  return useNavigation<
-    CompositeNavigationProp<
-      NativeStackNavigationProp<SettingsStackParamList>,
-      CompositeNavigationProp<
-        BottomTabNavigationProp<TabParamList>,
-        NativeStackNavigationProp<RootStackParamList>
-      >
-    >
-  >();
+  return useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
 }

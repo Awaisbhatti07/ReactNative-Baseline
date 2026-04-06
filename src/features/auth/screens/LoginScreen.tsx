@@ -1,178 +1,118 @@
-/**
- * src/features/auth/screens/LoginScreen.tsx
- *
- * Uses React Hook Form + Zod for validation, Tamagui for layout.
- *
- * On success → useLogin sets isLoggedIn = true in Zustand store.
- *              RootNavigator reacts to that and swaps Auth → App automatically.
- */
-
 import React, { useCallback } from 'react';
-import {
-  TextInput,
-  TouchableOpacity,
-} from 'react-native';
+import { ScrollView, Alert } from 'react-native';
 import { YStack, XStack, Text } from 'tamagui';
-import { SafeAreaView }          from 'react-native-safe-area-context';
-import { useForm, Controller }   from 'react-hook-form';
-import { zodResolver }           from '@hookform/resolvers/zod';
-import { loginSchema, type LoginFormValues } from '@/features/auth/schemas/loginSchema';
-import { useLogin }              from '@/features/auth/hooks/useLogin';
-import { ErrorAlert, useErrorAlert } from '@/components/common/ErrorAlert/ErrorAlert';
-import { LoadingButton }         from '@/components/common/LoadingButton/LoadingButton';
-import { useTheme }              from '@/theme/ThemeContext';
-import type { AuthScreenProps }  from '@/navigation/types';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTheme } from '@/theme/ThemeContext';
+import { ScreenContainer } from '@/components/common/ScreenContainer/ScreenContainer';
+import { LoadingButton } from '@/components/common/LoadingButton/LoadingButton';
+import { loginSchema, type LoginFormValues } from '../schemas/loginSchema';
+import { useLogin } from '../hooks/useLogin';
+import CustomTextField from '@/components/common/TextField/TextField/CustomTextField';
 
-type Props = AuthScreenProps<'Login'>;
+export default function LoginScreen() {
+  const { colors, spacing, radius } = useTheme();
+  const loginMutation = useLogin();
 
-export default function LoginScreen({ navigation }: Props) {
-  const { colors, spacing, radius, textStyles } = useTheme();
-  const errorAlert = useErrorAlert();
-
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormValues>({
+  const { control, handleSubmit, formState: { errors } } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { userName: '', password: '' },
+    defaultValues: { username: 'emilys', password: 'emilyspass' },
   });
 
-  const { login, isPending, error, reset } = useLogin({
-    onSuccess: () => {
-      // isLoggedIn is now true in the Zustand store.
-      // RootNavigator's conditional rendering swaps Auth → App on its own.
-    },
-    onError: (err) => errorAlert.show(err.message),
-  });
-
-  const onSubmit = useCallback(
-    (data: LoginFormValues) => {
-      reset();
-      login({ userName: data.userName.trim(), password: data.password.trim() });
-    },
-    [reset, login],
-  );
-
-  const handleDismissError = useCallback(() => {
-    errorAlert.dismiss();
-    reset();
-  }, [errorAlert, reset]);
+  const onSubmit = useCallback((values: LoginFormValues) => {
+    loginMutation.mutate(values, {
+      onError: (error) => {
+        const msg = (error as { message?: string })?.message ?? 'Login failed.';
+        Alert.alert('Login Failed', msg);
+      },
+    });
+  }, [loginMutation]);
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.bgBase }}
-      edges={['top', 'bottom']}
-    >
-      <YStack flex={1} justifyContent="center" paddingHorizontal={spacing.lg}>
-
-        <Text style={[textStyles.h1, { color: colors.textPrimary, marginBottom: spacing.xl }]}>
-          Sign In
-        </Text>
-
-        {/* Username */}
-        <Controller
-          control={control}
-          name="userName"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <YStack marginBottom={spacing.md}>
-              <TextInput
-                style={{
-                  height: 52,
-                  borderWidth: 1,
-                  borderColor: errors.userName ? colors.error : colors.inputBorder,
-                  borderRadius: radius.md,
-                  color: colors.textPrimary,
-                  backgroundColor: colors.bgInput,
-                  paddingHorizontal: 16,
-                  fontSize: 16,
-                }}
-                placeholder="Username"
-                placeholderTextColor={colors.textPlaceholder}
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                autoCapitalize="none"
-                autoCorrect={false}
-                textContentType="username"
-                maxLength={100}
-                editable={!isPending}
-              />
-              {errors.userName && (
-                <Text style={[textStyles.caption, { color: colors.error, marginTop: 4 }]}>
-                  {errors.userName.message}
-                </Text>
-              )}
-            </YStack>
-          )}
-        />
-
-        {/* Password */}
-        <Controller
-          control={control}
-          name="password"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <YStack marginBottom={spacing.md}>
-              <TextInput
-                style={{
-                  height: 52,
-                  borderWidth: 1,
-                  borderColor: errors.password ? colors.error : colors.inputBorder,
-                  borderRadius: radius.md,
-                  color: colors.textPrimary,
-                  backgroundColor: colors.bgInput,
-                  paddingHorizontal: 16,
-                  fontSize: 16,
-                }}
-                placeholder="Password"
-                placeholderTextColor={colors.textPlaceholder}
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                secureTextEntry
-                autoCorrect={false}
-                textContentType="password"
-                maxLength={128}
-                editable={!isPending}
-              />
-              {errors.password && (
-                <Text style={[textStyles.caption, { color: colors.error, marginTop: 4 }]}>
-                  {errors.password.message}
-                </Text>
-              )}
-            </YStack>
-          )}
-        />
-
-        {/* Inline server error — NO_INTERNET is handled by the global toast */}
-        {error && error.type !== 'NO_INTERNET' && (
-          <Text style={[textStyles.small, { color: colors.error, marginBottom: spacing.sm, textAlign: 'center' }]}>
-            {error.message}
+    <ScreenContainer edges={['top', 'bottom']} keyboardAvoiding>
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing.lg }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <YStack alignItems="center" marginBottom={spacing.xl}>
+          <Text fontSize={36} fontFamily="$heading" color={colors.primary}>
+            DummyJSON
           </Text>
-        )}
+          <Text fontSize={14} fontFamily="$body" color={colors.textSecondary} marginTop={4}>
+            Sign in to explore the demo
+          </Text>
+        </YStack>
 
-        <LoadingButton
-          title="Sign In"
-          isPending={isPending}
-          onPress={handleSubmit(onSubmit)}
-          style={{ marginTop: 8 }}
-        />
+        <YStack
+          backgroundColor={colors.bgCard}
+          borderRadius={radius.lg}
+          padding={spacing.lg}
+          gap={spacing.md}
+          shadowColor={colors.border}
+          shadowOffset={{ width: 0, height: 2 }}
+          shadowOpacity={0.1}
+          shadowRadius={8}
+          elevation={4}
+        >
+          <Text fontSize={22} fontFamily="$heading" color={colors.textPrimary}>
+            Welcome back
+          </Text>
+          <Text fontSize={13} fontFamily="$body" color={colors.textSecondary} marginBottom={spacing.sm}>
+            Use any credentials from dummyjson.com/users
+          </Text>
 
-        <XStack justifyContent="space-between" marginTop={spacing.lg}>
-          <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-            <Text style={[textStyles.small, { color: colors.primary }]}>Forgot Password?</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-            <Text style={[textStyles.small, { color: colors.primary }]}>Create Account</Text>
-          </TouchableOpacity>
-        </XStack>
+          <Controller
+            control={control}
+            name="username"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <CustomTextField
+                label="Username"
+                placeholder="e.g. emilys"
+                value={value}
+                onChangeText={onChange}
+                error={!!errors.username}
+                errorText={errors.username?.message}
+                autoCapitalize="none"
+              />
+            )}
+          />
 
-      </YStack>
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <CustomTextField
+                label="Password"
+                placeholder="Enter password"
+                value={value}
+                onChangeText={onChange}
+                error={!!errors.password}
+                errorText={errors.password?.message}
+                secureTextEntry
+              />
+            )}
+          />
 
-      <ErrorAlert
-        {...errorAlert}
-        onPrimary={handleDismissError}
-      />
-    </SafeAreaView>
+          <YStack marginTop={spacing.sm}>
+            <LoadingButton
+              title="Sign In"
+              onPress={handleSubmit(onSubmit)}
+              isPending={loginMutation.isPending}
+            />
+          </YStack>
+
+          <XStack
+            backgroundColor={colors.bgHighlight}
+            borderRadius={radius.md}
+            padding={spacing.sm}
+            marginTop={spacing.xs}
+          >
+            <Text fontSize={12} fontFamily="$body" color={colors.textPlaceholder}>
+              Hint: username "emilys" / password "emilyspass"
+            </Text>
+          </XStack>
+        </YStack>
+      </ScrollView>
+    </ScreenContainer>
   );
 }

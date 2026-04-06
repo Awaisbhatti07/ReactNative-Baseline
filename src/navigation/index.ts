@@ -1,60 +1,69 @@
 /**
  * navigation/index.ts
  * Barrel export for the navigation layer.
- *
- * Import from here when accessing navigation utilities from feature code:
- *   import { NavigationService, useHomeNavigation } from '@/navigation';
- *   import type { HomeStackScreenProps } from '@/navigation';
  */
 
-// ─── Navigators ───────────────────────────────────────────────────────────────
-export { default as RootNavigator }  from './RootNavigator';
-export { default as AuthNavigator }  from './AuthNavigator';
-export { default as AppNavigator }   from './AppNavigator';
-export { default as MainTabNavigator } from './MainTabNavigator';
-export { HomeTabStack, ProfileTabStack, SettingsTabStack } from './TabStacks';
+// ─── Navigators ──────────────────────────────────────────────────────────────
 
-// ─── Service ──────────────────────────────────────────────────────────────────
+export { default as RootNavigator } from './RootNavigator';
+export { default as AuthNavigator } from './AuthNavigator';
+export { default as AppNavigator } from './AppNavigator';
+export { default as MainTabNavigator } from './MainTabNavigator';
+
+// ─── Tab Stacks ──────────────────────────────────────────────────────────────
+
+export {
+  HomeTabStack,
+  RecipesTabStack,
+  PostsTabStack,
+  TodosTabStack,
+  ProfileTabStack,
+} from './TabStacks';
+
+// ─── Navigation Service ─────────────────────────────────────────────────────
+
 export { NavigationService, navigationRef } from './NavigationService';
 
-// ─── Drawer ───────────────────────────────────────────────────────────────────
-export { DrawerProvider, useDrawer }       from './drawer/DrawerContext';
+// ─── Drawer ──────────────────────────────────────────────────────────────────
+
+export { DrawerProvider, useDrawer } from './drawer/DrawerContext';
 export { HeaderProvider, useHeaderConfig } from './drawer/HeaderContext';
-export { default as AppShell }             from './drawer/AppShell';
-export { default as AppHeader }            from './drawer/AppHeader';
-export { default as SideDrawer }           from './drawer/SideDrawer';
-
 export type { HeaderOptions, HeaderRightIcon } from './drawer/HeaderContext';
+export { default as AppShell } from './drawer/AppShell';
+export { default as AppHeader } from './drawer/AppHeader';
+export { default as SideDrawer } from './drawer/SideDrawer';
 
-// ─── Type-safe hooks ──────────────────────────────────────────────────────────
-export {
-  useRootNavigation,
-  useAuthNavigation,
-  useAppNavigation,
-  useTabNavigation,
-  useHomeNavigation,
-  useProfileNavigation,
-  useSettingsNavigation,
-} from './types';
+// ─── Types ───────────────────────────────────────────────────────────────────
 
-// ─── Param lists ──────────────────────────────────────────────────────────────
 export type {
   RootStackParamList,
   AuthStackParamList,
   AppStackParamList,
-  TabParamList,
+  MainTabParamList,
   HomeStackParamList,
+  RecipesStackParamList,
+  PostsStackParamList,
+  TodosStackParamList,
   ProfileStackParamList,
-  SettingsStackParamList,
-} from './types';
-
-// ─── Screen props ─────────────────────────────────────────────────────────────
-export type {
-  RootScreenProps,
-  AuthScreenProps,
-  AppScreenProps,
-  TabScreenProps,
+  RootStackScreenProps,
+  AuthStackScreenProps,
+  AppStackScreenProps,
   HomeStackScreenProps,
+  RecipesStackScreenProps,
+  PostsStackScreenProps,
+  TodosStackScreenProps,
   ProfileStackScreenProps,
   SettingsStackScreenProps,
+} from './types';
+
+// ─── Typed Hooks ─────────────────────────────────────────────────────────────
+
+export {
+  useAppNavigation,
+  useAuthNavigation,
+  useHomeNavigation,
+  useRecipesNavigation,
+  usePostsNavigation,
+  useTodosNavigation,
+  useProfileNavigation,
 } from './types';

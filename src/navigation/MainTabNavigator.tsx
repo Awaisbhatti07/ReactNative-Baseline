@@ -1,88 +1,83 @@
 /**
  * MainTabNavigator.tsx
- * Bottom tab bar for the three main tabs: Home, Profile, Settings.
- *
- * Android parity:
- *   - Tab bar height accounts for bottom insets (bezel, gesture bar, nav buttons).
- *   - Tab bar border and shadow match iOS appearance.
- *   - Emoji icons use consistent sizing across both platforms.
+ * Bottom tab bar with 5 tabs: Home, Recipes, Posts, Todos, Profile.
  */
 
-import React, { useMemo, useCallback } from 'react';
+import React from 'react';
 import { Platform } from 'react-native';
-import { Text } from 'tamagui';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useSafeAreaInsets }        from 'react-native-safe-area-context';
-import { useTheme }                 from '@/theme/ThemeContext';
-import { ANDROID_NAV_BAR }          from '@/config/statusBar.config';
-import type { TabParamList }        from './types';
-import { HomeTabStack, ProfileTabStack, SettingsTabStack } from './TabStacks';
+import { Text } from 'tamagui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '@/theme/ThemeContext';
+import {
+  HomeTabStack,
+  RecipesTabStack,
+  PostsTabStack,
+  TodosTabStack,
+  ProfileTabStack,
+} from './TabStacks';
+import type { MainTabParamList } from './types';
 
-const Tab = createBottomTabNavigator<TabParamList>();
+const Tab = createBottomTabNavigator<MainTabParamList>();
 
-const TAB_CONFIG: Record<keyof TabParamList, { label: string; emoji: string }> = {
-  HomeTab:     { label: 'Home',     emoji: '⌂' },
-  ProfileTab:  { label: 'Profile',  emoji: '◉' },
-  SettingsTab: { label: 'Settings', emoji: '⚙' },
+const TAB_ICONS: Record<keyof MainTabParamList, string> = {
+  HomeTab: '🛍',
+  RecipesTab: '🍳',
+  PostsTab: '💬',
+  TodosTab: '✓',
+  ProfileTab: '👤',
 };
 
-const TAB_ICON_HEIGHT = 52;
-
-const tabLabelStyle = { fontSize: 11, fontWeight: '500' as const, marginTop: 2 };
+const TAB_LABELS: Record<keyof MainTabParamList, string> = {
+  HomeTab: 'Home',
+  RecipesTab: 'Recipes',
+  PostsTab: 'Posts',
+  TodosTab: 'Todos',
+  ProfileTab: 'Profile',
+};
 
 export default function MainTabNavigator() {
-  const { colors, isDark } = useTheme();
+  const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
-
-  // Android devices without gesture navigation report insets.bottom = 0
-  // but still need a minimum padding so the tab bar is not flush with the edge.
-  const bottomPadding = Platform.select({
-    ios: insets.bottom + 8,
-    android: Math.max(insets.bottom, 4) + 8,
-    default: insets.bottom + 8,
-  });
-
-  const tabBarStyle = useMemo(() => ({
-    backgroundColor: colors.bgCard,
-    borderTopColor:  colors.border,
-    borderTopWidth:  0.5,
-    height:          TAB_ICON_HEIGHT + bottomPadding,
-    paddingTop:      8,
-    paddingBottom:   bottomPadding,
-    // Android shadow (elevation)
-    ...Platform.select({
-      android: { elevation: 8 },
-      ios: {},
-    }),
-  }), [colors.bgCard, colors.border, bottomPadding]);
-
-  const screenOptions = useCallback(({ route }: { route: { name: string } }) => {
-    const config = TAB_CONFIG[route.name as keyof TabParamList];
-    return {
-      headerShown: false,
-      tabBarIcon: ({ color, size }: { color: string; size: number }) => (
-        <Text fontSize={size - 2} color={color} lineHeight={size + 2}>
-          {config?.emoji ?? '●'}
-        </Text>
-      ),
-      tabBarLabel:             config?.label ?? route.name,
-      tabBarLabelStyle:        tabLabelStyle,
-      tabBarActiveTintColor:   colors.primary,
-      tabBarInactiveTintColor: colors.icon,
-      tabBarStyle,
-      // Android bottom navigation bar color — keeps it in sync with the tab bar.
-      navigationBarColor: isDark ? ANDROID_NAV_BAR.darkColor : ANDROID_NAV_BAR.lightColor,
-    };
-  }, [colors.primary, colors.icon, tabBarStyle, isDark]);
 
   return (
     <Tab.Navigator
-      initialRouteName="HomeTab"
-      screenOptions={screenOptions}
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarIcon: ({ focused }) => (
+          <Text fontSize={20} opacity={focused ? 1 : 0.5}>
+            {TAB_ICONS[route.name]}
+          </Text>
+        ),
+        tabBarLabel: ({ focused }) => (
+          <Text
+            fontSize={10}
+            fontFamily={focused ? '$heading' : '$body'}
+            color={focused ? colors.primary : colors.textPlaceholder}
+          >
+            {TAB_LABELS[route.name]}
+          </Text>
+        ),
+        tabBarStyle: {
+          backgroundColor: colors.bgCard,
+          borderTopColor: colors.border,
+          borderTopWidth: 0.5,
+          paddingBottom: Math.max(insets.bottom, 4),
+          height: 56 + Math.max(insets.bottom, 4),
+          ...Platform.select({
+            android: { elevation: 8, navigationBarColor: colors.bgCard },
+            ios: {},
+          }),
+        },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textPlaceholder,
+      })}
     >
-      <Tab.Screen name="HomeTab"     component={HomeTabStack} />
-      <Tab.Screen name="ProfileTab"  component={ProfileTabStack} />
-      <Tab.Screen name="SettingsTab" component={SettingsTabStack} />
+      <Tab.Screen name="HomeTab" component={HomeTabStack} />
+      <Tab.Screen name="RecipesTab" component={RecipesTabStack} />
+      <Tab.Screen name="PostsTab" component={PostsTabStack} />
+      <Tab.Screen name="TodosTab" component={TodosTabStack} />
+      <Tab.Screen name="ProfileTab" component={ProfileTabStack} />
     </Tab.Navigator>
   );
 }

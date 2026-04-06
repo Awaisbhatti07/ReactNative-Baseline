@@ -1,23 +1,28 @@
-/**
- * AuthRepositoryImpl.ts
- * Concrete implementation of IAuthRepository.
- *
- * Calls the existing auth service (StoreManager → API) and maps the raw
- * DTO to a domain User entity before returning.
- *
- * The hook layer only sees IAuthRepository — it never imports this file.
- * Swap this implementation to use GraphQL, Firebase, or in-memory fakes
- * for testing without changing any hook or screen.
- */
-
-import type { IAuthRepository }      from '@/domain/repositories/auth.repository';
-import type { User }                 from '@/domain/entities/auth.entity';
-import { loginService }              from '@/features/auth/services/auth.service';
-import { mapLoginDataToUser }        from '@/data/mappers/auth.mapper';
+import type { IAuthRepository } from '@/domain/repositories/auth.repository';
+import type { LoginResponse, User, AuthTokens } from '@/domain/entities/auth.entity';
+import { StoreManager } from '@/network/services/storeManager';
+import { Endpoints } from '@/constants/endpoints';
 
 export class AuthRepositoryImpl implements IAuthRepository {
-  async login(userName: string, password: string): Promise<User> {
-    const response = await loginService(userName, password);
-    return mapLoginDataToUser(response.data);
+  async login(username: string, password: string): Promise<LoginResponse> {
+    const response = await StoreManager.post<LoginResponse>(Endpoints.Auth.login, {
+      username,
+      password,
+      expiresInMins: 60,
+    });
+    return response.data;
+  }
+
+  async getMe(token: string): Promise<User> {
+    const response = await StoreManager.get<User>(Endpoints.Auth.me);
+    return response.data;
+  }
+
+  async refreshToken(refreshToken: string): Promise<AuthTokens> {
+    const response = await StoreManager.post<AuthTokens>(Endpoints.Auth.refresh, {
+      refreshToken,
+      expiresInMins: 60,
+    });
+    return response.data;
   }
 }

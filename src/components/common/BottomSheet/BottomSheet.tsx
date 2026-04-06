@@ -20,7 +20,6 @@ import {
   Dimensions,
   Modal,
   Pressable,
-  StyleSheet,
   ViewStyle,
   StyleProp,
   KeyboardAvoidingView,
@@ -153,7 +152,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     <>
       <Animated.View
         style={{
-          ...StyleSheet.absoluteFillObject,
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
           backgroundColor: resolvedOverlay,
           opacity: overlayAnim,
         }}

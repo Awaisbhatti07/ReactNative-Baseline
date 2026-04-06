@@ -1,41 +1,38 @@
-/**
- * auth.entity.ts
- * Domain entities for the authentication feature.
- *
- * These represent the app's own concept of a User and their contracts —
- * decoupled from the raw API response shape (LoginData DTO).
- *
- * If the server renames a field or restructures the response, only the
- * mapper in data/mappers/auth.mapper.ts needs to change — screens and
- * hooks continue working with these stable types.
- */
-
-/** A contract summary returned after login. */
-export interface UserContract {
-  contractNumber: string;
-  status:         string;
-  startDate:      string;
-  dueDate:        string;
-  balanceAmount:  number;
-  dueAmount:      number;
-  overdueDays:    number;
-  term:           number;
-  balanceTerm:    number;
+export interface User {
+  id: number;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  gender: string;
+  image: string;
+  phone?: string;
+  birthDate?: string;
+  age?: number;
+  address?: UserAddress;
+  company?: UserCompany;
 }
 
-/** The authenticated user's profile and portfolio overview. */
-export interface User {
-  userName:          string;
-  businessPartnerId: string;
-  companyId:         number;
-  languageCode:      string;
-  languageName:      string | null;
-  changePassword:    boolean;
-  profilePictureUrl: string;
-  fireBaseSenderId:  string;
-  balanceAmount:     number;
-  currentDue:        number;
-  paidAmount:        number;
-  totalOutstanding:  number;
-  contracts:         UserContract[];
+export interface UserAddress {
+  address: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+
+export interface UserCompany {
+  name: string;
+  department: string;
+  title: string;
+}
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface LoginResponse extends User {
+  accessToken: string;
+  refreshToken: string;
 }

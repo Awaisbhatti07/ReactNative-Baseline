@@ -79,8 +79,8 @@ export const Switch = React.memo<SwitchProps>(function Switch({
   thumbSize: thumbSizeProp,
   activeTrackColor,
   inactiveTrackColor,
-  activeThumbColor = '#FFFFFF',
-  inactiveThumbColor = '#FFFFFF',
+  activeThumbColor,
+  inactiveThumbColor,
   trackBorderRadius,
   trackBorderWidth = 0,
   trackBorderColor,
@@ -95,6 +95,9 @@ export const Switch = React.memo<SwitchProps>(function Switch({
   labelStyle,
 }) {
   const { colors, spacing } = useTheme();
+
+  const resolvedActiveThumb = activeThumbColor ?? colors.textOnPrimary;
+  const resolvedInactiveThumb = inactiveThumbColor ?? colors.textOnPrimary;
 
   const thumbSize = thumbSizeProp ?? trackHeight - 4;
   const thumbPadding = (trackHeight - thumbSize) / 2;
@@ -129,7 +132,7 @@ export const Switch = React.memo<SwitchProps>(function Switch({
 
   const thumbColor = animation.interpolate({
     inputRange: [0, 1],
-    outputRange: [inactiveThumbColor, activeThumbColor],
+    outputRange: [resolvedInactiveThumb, resolvedActiveThumb],
   });
 
   return (

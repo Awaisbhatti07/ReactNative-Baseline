@@ -42,7 +42,7 @@ export default function AppHeader() {
     if (options.onRightPress) {
       options.onRightPress();
     } else if (options.rightIcon === 'notifications') {
-      appNav.navigate('Notifications');
+      appNav.navigate('Quotes');
     }
   };
 

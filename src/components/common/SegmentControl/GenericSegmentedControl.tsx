@@ -34,6 +34,7 @@ import {
   TextStyle,
 } from "react-native";
 import { XStack, Text } from "tamagui";
+import { useTheme } from '@/theme/ThemeContext';
 
 export interface SegmentItem {
   label?: string;
@@ -69,13 +70,13 @@ const GenericSegmentedControl: React.FC<GenericSegmentedControlProps> = ({
 
   containerStyle,
   width,
-  backgroundColor = "#E5E7EB",
+  backgroundColor: backgroundColorProp,
   borderRadius = 12,
   padding = 4,
 
-  activeBackgroundColor = "#FFFFFF",
-  activeTextColor = "#1F2937",
-  inactiveTextColor = "#6B7280",
+  activeBackgroundColor: activeBackgroundColorProp,
+  activeTextColor: activeTextColorProp,
+  inactiveTextColor: inactiveTextColorProp,
 
   textStyle,
   activeTextStyle,
@@ -83,6 +84,13 @@ const GenericSegmentedControl: React.FC<GenericSegmentedControlProps> = ({
 
   animationDuration = 250,
 }) => {
+  const { colors } = useTheme();
+
+  const backgroundColor = backgroundColorProp ?? colors.bgNormal;
+  const activeBackgroundColor = activeBackgroundColorProp ?? colors.bgCard;
+  const activeTextColor = activeTextColorProp ?? colors.textPrimary;
+  const inactiveTextColor = inactiveTextColorProp ?? colors.textSecondary;
+
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
   const [containerWidth, setContainerWidth] = useState(width || 0);
 
