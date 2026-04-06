@@ -1,0 +1,33 @@
+{
+  "statusCode": 200,
+  "errorMsg": "Request Completed Successfully",
+  "message": "Request Completed Successfully",
+  "localizedKey": "ALM-10060",
+  "data": {
+    "Contracts": [
+      {
+        "BalanceAmount": 47424.59,
+        "ContractNumber": "000053",
+        "ContractSTS": "Overdue",
+        "ContractStartDate": "2024-05-13T12:00:00",
+        "DueAmount": 1948.01,
+        "DueDate": "2025-04-20T12:00:00",
+        "OverDueDays": 294,
+        "ContractTrm": 24,
+        "CBalanceTerm": 23
+      }
+    ],
+    "companyId": 1,
+    "BalanceAmount": 47424.59,
+    "BusinessPartnerId": "11239",
+    "CurrentDue": 1948.01,
+    "PaidAmount": 0.0,
+    "TotalOutstanding": 0.0,
+    "userName": "David Wane",
+    "languageCode": "0",
+    "languageName": null,
+    "changePassword": false,
+    "profilePictureUrl": "",
+    "fireBaseSenderId": "10054"
+  }
+}
